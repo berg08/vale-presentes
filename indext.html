@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para o Amor da Minha Vida</title>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        /* --- ESTILOS DO SITE (CSS) --- */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #ffe6eb;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: #d6336c;
+        }
+
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(214, 51, 108, 0.2);
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        h1, h2 {
+            color: #d6336c;
+        }
+
+        .btn {
+            background-color: #d6336c;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin: 10px;
+            transition: transform 0.2s, background 0.2s;
+            width: 100%;
+            max-width: 300px;
+        }
+
+        .btn:hover {
+            background-color: #a61e4d;
+            transform: scale(1.05);
+        }
+
+        .btn-outline {
+            background-color: white;
+            border: 2px solid #d6336c;
+            color: #d6336c;
+        }
+
+        .btn-outline:hover {
+            background-color: #ffe6eb;
+        }
+
+        input, select {
+            padding: 10px;
+            border-radius: 10px;
+            border: 2px solid #ffdeeb;
+            width: 80%;
+            font-size: 1rem;
+            margin-bottom: 10px;
+            text-align: center;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: #d6336c;
+        }
+
+        .voucher-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .voucher-card {
+            background: #fff0f3;
+            padding: 15px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: transform 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .voucher-card:hover {
+            transform: translateY(-5px);
+            border-color: #d6336c;
+        }
+
+        .voucher-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: #d6336c;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div id="screen-intro" class="hidden">
+            <h1>Oii meu amor! ❤️</h1>
+            <p>Preparei uma surpresa especial, mas antes você precisa provar que lembra dos nossos momentos.</p>
+            <button class="btn" onclick="startQuiz()">Começar Avaliação</button>
+        </div>
+
+        <div id="screen-quiz" class="hidden">
+            <h2 id="question-text">Pergunta aqui</h2>
+            <div id="options-container"></div>
+        </div>
+
+        <div id="screen-login" class="hidden">
+            <h1>Área Restrita ❤️</h1>
+            <p>Digite a senha para acessar seus presentes:</p>
+            <input type="password" id="login-password" placeholder="Digite a senha">
+            <br>
+            <button class="btn" onclick="checkLogin()">Entrar</button>
+        </div>
+
+        <div id="screen-vouchers" class="hidden">
+            <h2>Seus Vales-Presentes 🎁</h2>
+            <p>Escolha um para desbloquear!</p>
+            <div class="voucher-grid" id="voucher-grid"></div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            { text: "1. Qual dia foi nossa primeira mensagem??", options: ["18 de março", "19 de março", "10 de Março", "18 de março"], correct: 1 },
+            { text: "2. Qual minha cor favorita?", options: ["Azul", "Preto", "Verde", "Vermelho"], correct: 0 },
+            { text: "3. Onde foi nosso primeiro selinho?", options: ["Escola", "Cinema", "Na tua casa", "Na minha casa"], correct: 0 },
+            { text: "4. Qual minha comida preferida?", options: ["Pizza", "Sushi", "Hambúrguer", "Massas"], correct: 0 },
+            { text: "5. Qual o apelido que eu mais te chamo?", options: ["Vau", "Vane", "Maria Joaquina 🤨", "Princesa"], correct: 1 },
+            { text: "6. Qual foi o primeiro filme*/serie que vimos juntos?", options: ["Vingadores", "Titanic", "Beleza Verdeira 😒", "Comédia Romântica"], correct: 2 },
+            { text: "7. Quem disse 'eu te amo' primeiro?", options: ["Eu, Berg lindo perfeito maravilhosa", "Vane linda", "Foi ao mesmo tempo", "Ninguém"], correct: 0 },
+            { text: "8. Qual o nome da nossa futura filha?", options: ["Rana Júlia", "Bergsa KKKK", "Gaby", "Bergsa de novo kjakakak"], correct: 0 },
+            { text: "9. O que eu mais amo em você?", options: ["Seu sorriso", "Sua inteligência", "Seu carinho", "Tudo isso e muito mais"], correct: 3 },
+            { text: "10. Você aceita ser minha para sempre?", options: ["Sim", "Claro que sim", "Com certeza", "Óbvio"], correct: 0 },
+            { text: "11. Estou em duvidas se você é a vane de verdade 🤨!! Qual é o seu nome completo?", options: ["Maria Vauane Fernandes da Silva", "Maria Vauane Fernandes da Silva de Freitas", "Maria Vauane Fernandes Sousa"], correct: 1 },
+            { text: "12. Ainda tenho dúvidas, você me ama?", options: ["Simmmmmm", "Não"], correct: 0 },
+
+        ];
+
+        const vouchers = [
+            { title: "Vale Noite do Cinema", icon: "fa-film", code: "093481" },
+            { title: "Vale Comidas deliciosas", icon: "fa-utensils", code: "789475" },
+            { title: "Vale Massagem", icon: "fa-hands", code: "4159712" },
+            { title: "Vale Um Pedido Seu", icon: "fa-wand-magic-sparkles", code: "22238" },
+            { title: "Vale Final de Semana", icon: "fa-suitcase", code: "9997331" },
+            { title: "Vale Beijo Infinito", icon: "fa-heart", code: "0993123" }
+        ];
+
+        const movieList = {
+            'Beleza Verdadeira': 'Beleza Verdadeira',
+            'Chiquititas': 'Chiquititas',
+            'Como eu era antes de você': 'Como eu era antes de você',
+            'Crespusculo': 'Crespusculo',
+            'Simplesmente Acontece': 'Simplesmente Acontece',
+            'Elementos': 'Elementos (Disney)',
+            'Amor a primeira vista': 'Amor a primeira vista'
+        };
+
+        let currentQuestion = 0;
+        const mainPassword = "vanelinda123";
+
+        window.onload = function() {
+            if (localStorage.getItem("quizCompleted") === "true") {
+                document.getElementById("screen-login").classList.remove("hidden");
+            } else {
+                document.getElementById("screen-intro").classList.remove("hidden");
+            }
+            renderVouchers();
+        };
+
+        function startQuiz() {
+            document.getElementById("screen-intro").classList.add("hidden");
+            document.getElementById("screen-quiz").classList.remove("hidden");
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const q = questions[currentQuestion];
+            document.getElementById("question-text").innerText = q.text;
+            const container = document.getElementById("options-container");
+            container.innerHTML = "";
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement("button");
+                btn.className = "btn btn-outline";
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(index);
+                container.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selectedIndex) {
+            if (selectedIndex === questions[currentQuestion].correct) {
+                Swal.fire({ icon: 'success', title: 'Acertou! ❤️', timer: 1500, showConfirmButton: false }).then(() => {
+                    currentQuestion++;
+                    if (currentQuestion < questions.length) loadQuestion();
+                    else finishQuiz();
+                });
+            } else {
+                Swal.fire({ icon: 'error', title: 'Ops...', text: 'Tenta de novo, amor!', confirmButtonColor: '#d6336c' });
+            }
+        }
+
+        function finishQuiz() {
+            localStorage.setItem("quizCompleted", "true");
+            Swal.fire({ icon: 'success', title: 'Parabéns Amor!', html: `Senha: <b>${mainPassword}</b>`, confirmButtonColor: '#d6336c' }).then(() => location.reload());
+        }
+
+        function checkLogin() {
+            if (document.getElementById("login-password").value === mainPassword) {
+                document.getElementById("screen-login").classList.add("hidden");
+                document.getElementById("screen-vouchers").classList.remove("hidden");
+            } else {
+                Swal.fire({ icon: 'error', title: 'Senha Incorreta', confirmButtonColor: '#d6336c' });
+            }
+        }
+
+        function renderVouchers() {
+            const grid = document.getElementById("voucher-grid");
+            vouchers.forEach(v => {
+                const card = document.createElement("div");
+                card.className = "voucher-card";
+                card.onclick = () => openVoucher(v);
+                card.innerHTML = `<div class="voucher-icon"><i class="fa-solid ${v.icon}"></i></div><div><b>${v.title}</b></div>`;
+                grid.appendChild(card);
+            });
+        }
+
+        function openVoucher(voucher) {
+            Swal.fire({
+                title: `Resgatar: ${voucher.title}`,
+                text: 'Digite a senha secreta deste vale:',
+                input: 'text',
+                showCancelButton: true,
+                confirmButtonColor: '#d6336c',
+                preConfirm: (code) => {
+                    if (code !== voucher.code) Swal.showValidationMessage('Senha incorreta!');
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    if (voucher.title === "Vale Noite do Cinema") {
+                        showMovieSelection();
+                    } else if (voucher.title === "Vale Comidas deliciosas") {
+                        showFoodInput();
+                    } else if (voucher.title === "Vale Um Pedido Seu") {
+                        showCustomRequest();
+                    } else {
+                        showSuccessMessage(voucher.title, `O vale "${voucher.title}" é seu! Tire um print!`);
+                    }
+                }
+            });
+        }
+
+        function showMovieSelection() {
+            Swal.fire({
+                title: 'Escolha o Filme! 🍿',
+                input: 'select',
+                inputOptions: movieList,
+                showCancelButton: true,
+                confirmButtonColor: '#d6336c',
+                inputValidator: (value) => { if (!value) return 'Escolha um filme!' }
+            }).then((result) => {
+                if (result.isConfirmed) showSuccessMessage("Cinema Confirmado! 🎬", `Vamos assistir: <b>${result.value}.</b> Tire print e me mande!`);
+            });
+        }
+
+        function showFoodInput() {
+            Swal.fire({
+                title: 'O que vamos comer? 😋',
+                text: 'Escreva a comida que você quer agora:',
+                input: 'text',
+                inputPlaceholder: 'Ex: Pizza, Sushi, Hambúrguer...',
+                showCancelButton: true,
+                confirmButtonColor: '#d6336c',
+                confirmButtonText: 'Pedir essa delícia',
+                inputValidator: (value) => { if (!value) return 'Você precisa escrever algo!' }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    showSuccessMessage("Pedido Feito! 🍔", `O seu desejo de comer <b>${result.value}</b> será atendido! Tire print e me mande.`);
+                }
+            });
+        }
+
+        function showCustomRequest() {
+            Swal.fire({
+                title: 'Qual o seu desejo? ✨',
+                text: 'Você tem direito a um pedido especial. O que vai ser?',
+                input: 'textarea',
+                inputPlaceholder: 'Escreva aqui o seu pedido...',
+                showCancelButton: true,
+                confirmButtonColor: '#d6336c',
+                confirmButtonText: 'Realizar Desejo',
+                inputValidator: (value) => { if (!value) return 'Você precisa pedir alguma coisa!' }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    showSuccessMessage("Pedido Registrado! ❤️", `Seu pedido foi: <b>"${result.value}"</b>. Farei o possível para realizar! Tire print.`);
+                }
+            });
+        }
+
+        function showSuccessMessage(title, message) {
+            Swal.fire({ title: title, html: message, icon: 'success', confirmButtonColor: '#d6336c' });
+        }
+    </script>
+</body>
+</html>
